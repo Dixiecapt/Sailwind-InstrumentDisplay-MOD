@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Instrument Display v4.0 — Guide</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; background:#1b1712; color:#f2ede2;
+         max-width: 900px; margin: 0 auto; padding: 2em 1.5em; line-height:1.55; }
+  h1, h2, h3 { color:#e8c877; font-weight:normal; }
+  h1 { border-bottom: 2px solid #6b5a36; padding-bottom:.3em; }
+  h2 { border-bottom: 1px solid #4a3f28; padding-bottom:.2em; margin-top:2em; }
+  code, .cfg { font-family: Consolas, monospace; background:#2a241b; color:#ffd98a;
+               padding:1px 5px; border-radius:3px; font-size:.92em; }
+  table { border-collapse: collapse; width:100%; margin:1em 0; }
+  th, td { border:1px solid #4a3f28; padding:.45em .6em; text-align:left; vertical-align:top; }
+  th { background:#2a241b; color:#e8c877; }
+  .muted { color:#b3a88f; }
+  .tag { display:inline-block; background:#3d3323; color:#e8c877; border-radius:3px;
+         padding:0 .45em; font-size:.85em; margin-left:.4em; }
+  .box { background:#241f16; border-left:4px solid #6b5a36; padding:.8em 1em; margin:1em 0; }
+  .w { color:#f2ede2; font-weight:bold; }
+  .a { color:#e8b84a; font-weight:bold; }
+  .r { color:#e06a5a; font-weight:bold; }
+  .swatch { display:inline-block; width:.7em; height:.7em; border-radius:2px; margin-right:.35em; vertical-align:baseline; }
+</style>
+</head>
+<body>
+
+<h1>Instrument Display <span class="muted">v4.0</span></h1>
+<p><em>A minimal, customizable ship-telemetry overlay for Sailwind — every reading earned by the
+instruments you actually carry.</em></p>
+<p class="muted">Plugin GUID <code>com.dixiecapt.sailwind.marinershud</code> (kept from v1 so your
+config carries over) · maintained by Dixiecapt · derivative of BoatStatusHUD by luizbag.</p>
+
+<div class="box"><b>New in v4.0, by Kemylar.</b> Click the padlock at the top left of the HUD to unlock it, drag it where you like, and click again to lock it. The barometer and the midnight clock are fixed, a hygrometer now shows Humidity, the binnacle counts as a compass and an inclinometer, and the mod runs much lighter. Updating from 3.x? For the binnacle, set CompassItemNames to compass,binnacle and InclinometerItemNames to inclinometer,binnacle in F1.</div>
+<div class="box"><b>New in v3.0.</b> Burden is now a nine-word loading &amp; stability system read
+straight from the ship's physics — it warns of a real capsize from a top-heavy load, not just low
+freeboard. Beam and hull shape come from the game's own buoyancy grid (with a hull-mesh fallback),
+so <b>single-collider modded ships now read their true width</b> instead of a beam inflated by their
+yards and bowsprit. Freeboard and heel are smoothed over the swell, so the reading holds steady in a
+seaway. See <a href="#burden" style="color:#e8c877;">Burden</a> below.</div>
+
+<h2>Quick start</h2>
+<ul>
+  <li><b>F8</b> shows or hides the whole HUD (configurable).</li>
+  <li>Click the small <b>+ / −</b> bullet at the left edge of any panel to collapse it to a labelled strip.</li>
+  <li>Press <b>F1</b> (Configuration Manager) to tune everything live — no restart needed.</li>
+  <li>The HUD <b>hides itself when you step ashore</b> and returns when you board
+      (<span class="cfg">HideWhenAshore</span>).</li>
+</ul>
+
+<h2>The six groups</h2>
+<table>
+  <tr><th>Group</th><th>Readings</th><th>Unlocked by</th></tr>
+  <tr><td><b>Instruments</b></td><td>Speed · Heading · Heel</td>
+      <td>Chip Log · Compass (a Chronocompass counts) · Inclinometer</td></tr>
+  <tr><td><b>Cargo</b></td><td>Deadweight · Freeboard · Burden</td><td>always on</td></tr>
+  <tr><td><b>Sounding</b></td><td>Sea Depth · Keel Clearance</td><td>always on</td></tr>
+  <tr><td><b>Status</b></td><td>Hull Integrity · Bilge Water</td><td>always on</td></tr>
+  <tr><td><b>Environment</b></td><td>Wind · Conditions · Time · Temperature</td>
+      <td>Wind indicator · Barometer · Chronometer/clock · Thermometer</td></tr>
+  <tr><td><b>Position</b></td><td>Latitude · Longitude</td>
+      <td>Quadrant · Chronocompass · Sextant (see below)</td></tr>
+</table>
+<p class="muted">Every gate can be switched off in <span class="cfg">[EquipmentRequirements]</span>
+if you prefer always-on readings.</p>
+
+<h2 id="burden">Burden — how she's carrying <span class="muted">(v3.0)</span></h2>
+<p>Burden is a nine-word ladder read from real physics — no per-ship weight tables, correct on
+<b>every hull, stock or modded</b>. The word is the <b>worse of two independent kinds of trouble</b>,
+so a single glance tells you <em>which</em>:</p>
+
+<table>
+  <tr><th>Word</th><th>Band</th><th>What she's telling you</th></tr>
+  <tr><td class="w">Light</td><td><span class="swatch" style="background:#f2ede2"></span>normal</td><td>Riding high — empty or nearly so.</td></tr>
+  <tr><td class="w">Trim</td><td><span class="swatch" style="background:#f2ede2"></span>normal</td><td>Sitting at her ideal working draft.</td></tr>
+  <tr><td class="w">Laden</td><td><span class="swatch" style="background:#f2ede2"></span>normal</td><td>A full standard cargo aboard.</td></tr>
+  <tr><td class="w">Weatherly</td><td><span class="swatch" style="background:#f2ede2"></span>normal</td><td>Over-laden but still weather-safe.</td></tr>
+  <tr><td class="a">Deep</td><td><span class="swatch" style="background:#e8b84a"></span>warning</td><td>Sitting low — freeboard getting thin; mind the weather and the bilge.</td></tr>
+  <tr><td class="a">Tender</td><td><span class="swatch" style="background:#e8b84a"></span>warning</td><td>Getting top-heavy — a high load or a hard heel is eating her stability.</td></tr>
+  <tr><td class="r">Overburdened</td><td><span class="swatch" style="background:#e06a5a"></span>danger</td><td>Freeboard critically low — the next wave starts coming aboard.</td></tr>
+  <tr><td class="r">Crank</td><td><span class="swatch" style="background:#e06a5a"></span>danger</td><td>Dangerously top-heavy / rail near the water — she wants to roll.</td></tr>
+  <tr><td class="r">Awash</td><td><span class="swatch" style="background:#e06a5a"></span>danger</td><td>The sea is coming over the deck or the bilge is winning.</td></tr>
+</table>
+
+<p>Two things are judged at once, both from the ship's live physics:</p>
+<ul>
+  <li><b>How deep she floats</b> (the weight axis) — her freeboard as a fraction of her keel-to-deck
+      hull depth. She rides high at <span class="w">Light</span>, settles through
+      <span class="w">Trim · Laden · Weatherly</span> as you load, then warns at
+      <span class="a">Deep</span> and <span class="r">Overburdened</span> as freeboard runs out.</li>
+  <li><b>How stiff she stands</b> (the stability axis) — an estimated <b>metacentric height (GM)</b>
+      from the combined centre of gravity of hull + cargo + crew versus her beam and draft, plus how
+      close her heel is to putting the low rail under. Weight stowed <b>low</b> keeps her stiff;
+      weight piled <b>high</b> raises her centre of gravity and she goes <span class="a">Tender</span>
+      then <span class="r">Crank</span> — <em>while her freeboard may still look fine.</em></li>
+</ul>
+
+<div class="box"><b>Stow low, sail safe.</b> Because Burden reads a real centre of gravity, it tells
+low-stowed ballast (safe — she stays <span class="w">Trim</span>) apart from the same weight piled on
+deck (dangerous — she reads <span class="a">Tender</span>/<span class="r">Crank</span>). This is the
+actual capsize failure in Sailwind, and now the HUD sees it coming. <span class="r">Awash</span> is the
+last word — she's shipping water.</div>
+
+<p class="muted"><span class="cfg">BurdenMode = stability</span> (default) blends both axes;
+<span class="cfg">freeboard</span> uses the depth ladder only. Every rung — the
+<span class="cfg">DepthFrac_*</span> fractions and the <span class="cfg">TenderBelowGMBeam</span> /
+<span class="cfg">CrankBelowGMBeam</span> / list ratios — is live-editable in
+<span class="cfg">[LoadStatusThresholds]</span>. Turn on <span class="cfg">DebugMassReadout</span> to
+see the raw beam, draft, freeboard fraction, GM/beam and list numbers behind the word.
+<b>Deadweight</b> in lbs remains a separate, exact read of the cargo aboard.</p>
+
+<div class="box"><b>True beam on any hull.</b> Beam and hull shape are taken from the game's own
+<b>buoyancy sample grid</b>; when that grid is empty (some convex-hull modded ships) it falls back to
+the <b>hull mesh</b>, measured only from the lower hull so the rig up top is ignored. This fixed the
+single-collider modded ships whose one big collider swallowed the yards and bowsprit and reported a
+beam many times too wide — which used to throw off the whole stability estimate. Non-hull colliders
+(rigging, fenders, cargo bodies) are excluded from the geometry.</div>
+
+<h2>Environment readings</h2>
+<ul>
+  <li><b>Conditions</b> — with the <b>Climate</b> mod and a <b>barometer aboard</b>, the line uses the
+      words on the barometer's own face — <em>Stormy · Rain · Change · Fair · Very Dry</em> — read from
+      live pressure, with a <em>(rising)</em>/<em>(falling)</em> note as the glass moves.
+      Without Climate it falls back to the v1 storm wording.</li>
+  <li><b>Time</b> — Global (GMT) time as <code>HH:MM</code>, the reading of a marine chronometer.
+      Requires a chronometer (the stock clock) or a Chronocompass.
+      <span class="cfg">PreferLocalTime</span> switches to longitude-adjusted local time.</li>
+  <li><b>Temperature</b> — from Climate's thermometer, in whatever unit Climate itself is set to
+      (<span class="cfg">TemperatureUnit = auto</span>), or force C / F.</li>
+</ul>
+
+<h2>Celestial navigation</h2>
+<p>Position is earned exactly the way a navigator earns it: the right instrument, the right hour,
+and a clear sky. While a window is open the coordinate updates live; when it closes, the value
+greys out and holds as <b>(Last Known)</b> until your next sight.</p>
+
+<table>
+  <tr><th>Instrument</th><th>Provides</th><th>Window (local)</th><th>Conditions</th></tr>
+  <tr><td><b>Quadrant</b> (stock)</td><td>Latitude</td><td>23:30–00:30</td><td>Clear night</td></tr>
+  <tr><td><b>Chronocompass</b> (stock)</td><td>Lat + Long</td><td>11:30–12:30</td><td>Clear, sun visible</td></tr>
+  <tr><td rowspan="4"><b>Sextant</b><br><span class="muted">(RealisticSkies quintant)</span></td>
+      <td>Latitude</td><td>11:30–12:30 (noon sight)</td><td>Sun visible</td></tr>
+  <tr><td>Longitude</td><td>08:00–10:00 or 14:00–16:00 (time sight)</td><td>Sun visible <b>+ chronometer aboard</b></td></tr>
+  <tr><td>Latitude</td><td>20:00–04:00 (Polaris)</td><td>Clear, <b>northern hemisphere only</b></td></tr>
+  <tr><td>Lat + Long</td><td>05:00–06:00 or 18:00–19:00 (twilight)</td><td>Clear (stars + horizon together)</td></tr>
+</table>
+
+<p>Coordinates display <b>chart-style decimal degrees</b> by default, matching the in-game chart
+exactly (e.g. <code>Latitude : 34.09°</code> / <code>Longitude : -4.18°</code>). Set
+<span class="cfg">CoordinateFormat = degmin</span> for classic degrees + minutes with hemisphere
+(<code>34°05' N</code> / <code>004°11' W</code>). Every window above is editable in
+<span class="cfg">[Navigation]</span> as <code>HH:MM-HH:MM</code> (windows may cross midnight;
+separate several with commas). No sight taken yet this session shows <code>---</code>.</p>
+
+<div class="box"><b>Calibration.</b> Coordinates are pre-calibrated to the game's own globe system
+(z&nbsp;=&nbsp;latitude, x&nbsp;=&nbsp;longitude, in degrees — verified against the game and Climate
+sources). If a game update ever moves them, enable <span class="cfg">DebugMassReadout</span> — the
+Position panel then shows the raw values — and adjust <span class="cfg">LatitudeAxis /
+LongitudeAxis / CoordUnitsPerDegree / CoordFlipLat / CoordFlipLon</span> live, no rebuild.</div>
+
+<h2>Sounding — honest depth</h2>
+<ul>
+  <li><b>Sea Depth</b> reads <em>Deep Ocean</em> beyond 300 m, <span class="a">Shallows</span> under a
+      metre, and <span class="r">Surf</span> once the hull is touching.</li>
+  <li><b>Keel Clearance</b> is measured from the true bottom of the hull; it reads
+      <span class="r">Grounded</span> once the ground reaches the keel, so a beached ship reads
+      honestly instead of measuring through the sand. It ignores everything that is "ship," so it's
+      correct on modded hulls too.</li>
+</ul>
+
+<h2>Compatibility</h2>
+<ul>
+  <li><b>Climate</b> (RadDude) — Conditions pressure, Temperature, Barometer/Thermometer items.
+      Both the Climate 1.0.0 renamed API and older versions are supported automatically.</li>
+  <li><b>Realistic Skies</b> (kingcam16) — the Sextant (quintant) and clear-sky visibility.</li>
+  <li><b>Inclinometer</b> (Larson Logistics) — the Heel instrument.</li>
+  <li><b>Random Encounters</b> — its dense-fog events block all celestial sights while they run
+      (<span class="cfg">FogBlocksSights</span>, default on).</li>
+</ul>
+<p>All cross-mod reads are defensive: Instrument Display loads and runs whether or not these are
+installed — dependent readings simply stay hidden. <b>Do not run BoatStatusHUD at the same time.</b></p>
+
+<h2>Building from source</h2>
+<p>Run <code>build.bat</code> in this folder (uses the Windows built-in
+<code>csc.exe</code>; source is deliberately C#&nbsp;5 compatible). Close Sailwind first; the DLL
+compiles in place and loads on next launch. F1 should show <b>InstrumentDisplay 3.0.0</b>.</p>
+
+<h2>Credits</h2>
+<p>Original concept and implementation: <b>BoatStatusHUD</b> by <b>luizbag</b>. This derivative —
+reorganization, all-ship compatibility, and the v2 instrument/navigation suite — by
+<b>Dixiecapt</b>, offered under the same terms as the upstream project.</p>
+
+</body>
+</html>
